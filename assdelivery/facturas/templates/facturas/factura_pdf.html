@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Factura {{ factura.id }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        h1 { color: #333; }
+        .factura { border: 1px solid #999; padding: 20px; }
+        .detalle { margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Factura #{{ factura.id }}</h1>
+    <p><strong>Cliente:</strong> {{ factura.cliente }}</p>
+    <p><strong>Fecha de emisión:</strong> {{ factura.fecha_emision }}</p>
+    <p><strong>Total:</strong> ${{ factura.total }}</p>
+    <p><strong>Estado:</strong> {{ factura.estado }}</p>
+
+    <div class="detalle">
+        <p>Gracias por su preferencia.</p>
+    </div>
+</body>
+</html>

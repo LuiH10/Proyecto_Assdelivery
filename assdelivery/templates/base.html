@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ASSdelivery{% endblock %}</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            display: flex;
+            background-color: #f4f6f8;
+        }
+        .sidebar {
+            width: 240px;
+            background-color: #0e2033;
+            color: white;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: fixed;
+        }
+        .sidebar h2 {
+            text-align: center;
+            margin: 20px 0;
+            font-weight: 700;
+        }
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin: 5px 10px;
+        }
+        .sidebar a:hover {
+            background-color: #1c3b5a;
+        }
+        .main {
+            margin-left: 240px;
+            padding: 30px;
+            width: 100%;
+        }
+        .logout {
+            background-color: #b23b3b;
+            color: white !important;
+            text-align: center;
+            border-radius: 8px;
+            margin: 15px 10px;
+            padding: 12px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div>
+            <h2>ASS DELIVERY</h2>
+            <a href="/inicio/">🏠 Inicio</a>
+            <a href="/clientes/">👥 Clientes</a>
+            <a href="/consultorias/">💼 Consultorías</a>
+            <a href="/facturas/">💰 Facturas</a>
+            <a href="/reportes/">📊 Reportes</a>
+            <a href="/configuracion/">⚙️ Configuración</a>
+        </div>
+        <a href="/" class="logout">🚪 Cerrar sesión</a>
+    </div>
+
+    <div class="main">
+        {% block content %}
+        {% endblock %}
+    </div>
+</body>
+</html>
+
+

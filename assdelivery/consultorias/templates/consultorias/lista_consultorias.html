@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% block title %}Gestión de Consultorías{% endblock %}
+
+{% block content %}
+<h1>💼 Gestión de Consultorías</h1>
+
+<!-- Botón para abrir modal -->
+<button class="btn-crear" id="abrirModal">➕ Añadir Consultoría</button>
+
+<!-- Tabla -->
+<div style="background:white; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,0.1); overflow:hidden; margin-top:15px;">
+  <table class="tabla">
+    <thead style="background:#0e2033; color:white;">
+      <tr>
+        <th>ID Consultoría</th>
+        <th>Cliente</th>
+        <th>Fecha</th>
+        <th>Descripción</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for consultoria in consultorias %}
+      <tr>
+        <td>{{ consultoria.id }}</td>
+        <td>{{ consultoria.cliente.nombre }}</td>
+        <td>{{ consultoria.fecha }}</td>
+        <td style="text-align:left">{{ consultoria.descripcion }}</td>
+        <td>
+          <form method="POST" action="{% url 'cambiar_estado_consultoria' consultoria.id %}">
+            {% csrf_token %}
+            <select name="estado" onchange="this.form.submit()" class="select-estado">
+              <option value="Por iniciar" {% if consultoria.estado == 'Por iniciar' %}selected{% endif %}>Por iniciar</option>
+              <option value="En proceso"  {% if consultoria.estado == 'En proceso' %}selected{% endif %}>En proceso</option>
+              <option value="En revisión" {% if consultoria.estado == 'En revisión' %}selected{% endif %}>En revisión</option>
+              <option value="Completada"  {% if consultoria.estado == 'Completada' %}selected{% endif %}>Completada</option>
+            </select>
+          </form>
+        </td>
+        <td>
+          <a href="{% url 'eliminar_consultoria' consultoria.id %}" class="btn-eliminar"
+             onclick="return confirm('¿Seguro que deseas eliminar esta consultoría?')">🗑️</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" style="text-align:center; padding:12px;">No hay consultorías registradas.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Lista de consultores -->
+<h2 style="color:#0e2033; margin-top:22px;">👥 Lista de Consultores</h2>
+<div style="background:white; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,0.1); overflow:hidden;">
+  <table class="tabla">
+    <thead style="background:#0e2033; color:white;">
+      <tr>
+        <th>Nombre</th>
+        <th>Email</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for consultor in consultores %}
+      <tr>
+        <td>{{ consultor.username }}</td>
+        <td>{{ consultor.email }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="2" style="text-align:center; padding:12px;">No hay consultores registrados.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Modal -->
+<div id="modalConsultoria" class="modal">
+  <div class="modal-contenido">
+    <span class="cerrar" id="cerrarModal">&times;</span>
+    <h2>➕ Añadir Consultoría</h2>
+    <form method="POST">  <!-- POST a la misma vista (lista_consultorias) -->
+      {% csrf_token %}
+
+      <label>Cliente:</label>
+      <select name="cliente" required>
+        <option value="">-- Selecciona un cliente --</option>
+        {% for c in clientes %}
+          <option value="{{ c.id }}">{{ c.nombre }}</option>
+        {% endfor %}
+      </select>
+
+      <label>Fecha:</label>
+      <input type="date" name="fecha" value="{{ hoy|default:'' }}">
+
+      <label>Descripción:</label>
+      <textarea name="descripcion" rows="3" required></textarea>
+
+      <label>Estado:</label>
+      <select name="estado" required>
+        <option value="Por iniciar">Por iniciar</option>
+        <option value="En proceso">En proceso</option>
+        <option value="En revisión">En revisión</option>
+        <option value="Completada">Completada</option>
+      </select>
+
+      <button type="submit" class="btn-azul">💾 Guardar Consultoría</button>
+    </form>
+  </div>
+</div>
+
+<script>
+const modalC = document.getElementById("modalConsultoria");
+document.getElementById("abrirModal").onclick = () => modalC.style.display = "flex";
+document.getElementById("cerrarModal").onclick = () => modalC.style.display = "none";
+window.onclick = (e) => { if (e.target === modalC) modalC.style.display = "none"; };
+</script>
+
+<style>
+body { background:#f8f8f8; font-family: Arial, sans-serif; }
+h1 { color:#0e2033; }
+
+.tabla { width:100%; border-collapse:collapse; font-size:15px; }
+.tabla th, .tabla td { padding:10px; text-align:center; border-bottom:1px solid #eee; }
+.tabla tr:last-child td { border-bottom:none; }
+.tabla tbody tr:hover { background:#f4f6f8; transition:.2s; }
+
+.btn-crear { background:#0e2033; color:#fff; padding:10px 15px; border:none; border-radius:6px; cursor:pointer; font-weight:500; }
+.btn-crear:hover { background:#16314d; }
+
+.btn-eliminar { background:#b91d1d; color:#fff; padding:6px 10px; border-radius:4px; text-decoration:none; }
+.btn-eliminar:hover { background:#911616; }
+
+.select-estado { padding:6px; border-radius:6px; border:1px solid #ccc; }
+
+.modal {
+  display:none; position:fixed; z-index:10; left:0; top:0; width:100%; height:100%;
+  background:rgba(0,0,0,.45); justify-content:center; align-items:center; animation:fadeIn .3s ease;
+}
+.modal-contenido {
+  background:#fff; border-radius:10px; padding:25px; width:400px; max-width:90%;
+  box-shadow:0 5px 15px rgba(0,0,0,.3); position:relative; animation:popIn .25s ease;
+}
+.cerrar { position:absolute; top:10px; right:15px; font-size:22px; cursor:pointer; color:#444; }
+.cerrar:hover { color:#0e2033; }
+label { display:block; margin-top:10px; font-weight:bold; color:#333; }
+input, select, textarea { width:100%; padding:8px; margin-top:4px; border-radius:6px; border:1px solid #ccc; box-sizing:border-box; }
+.btn-azul { background:#0e2033; color:#fff; border:none; border-radius:6px; padding:10px; margin-top:15px; width:100%; cursor:pointer; }
+.btn-azul:hover { background:#16314d; }
+
+@keyframes fadeIn { from {opacity:0} to {opacity:1} }
+@keyframes popIn  { from {transform:scale(.95); opacity:0} to {transform:scale(1); opacity:1} }
+</style>
+{% endblock %}

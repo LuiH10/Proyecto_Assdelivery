@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte {{ reporte.id }}</title>
+    <style>
+        body { font-family: Arial; margin: 40px; }
+        h1 { text-align: center; color: #0e2033; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        td, th { border: 1px solid #ccc; padding: 10px; }
+        th { background: #0e2033; color: white; }
+    </style>
+</head>
+<body>
+    <h1>Reporte del Sistema</h1>
+    <table>
+        <tr><th>ID</th><td>{{ reporte.id }}</td></tr>
+        <tr><th>Consultor</th><td>{{ reporte.consultor_id }}</td></tr>
+        <tr><th>Fecha de Emisión</th><td>{{ reporte.fecha_emision }}</td></tr>
+        <tr><th>Descripción</th><td>{{ reporte.descripcion }}</td></tr>
+        <tr><th>Estado</th><td>{{ reporte.estado }}</td></tr>
+    </table>
+</body>
+</html>

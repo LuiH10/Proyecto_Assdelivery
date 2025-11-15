@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+{% block title %}Gestión de Clientes{% endblock %}
+
+{% block content %}
+<h1>👥 Gestión de Clientes</h1>
+
+<!-- 🔍 Buscador + Botón -->
+<div style="display:flex; gap:10px; align-items:center; margin-bottom:15px;">
+  <input type="text" id="buscador" placeholder="Buscar por nombre, correo o ID..." 
+         style="padding:10px; border-radius:6px; border:1px solid #ccc; flex:1;">
+  <button id="abrirModal" class="btn-crear">➕ Añadir Cliente</button>
+</div>
+
+<!-- 📋 Tabla -->
+<div style="background:white; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,0.1); overflow:hidden;">
+<table class="tabla">
+  <thead style="background:#0e2033; color:white;">
+    <tr>
+      <th>ID</th>
+      <th>Asignado</th>
+      <th>Nombre</th>
+      <th>Empresa</th>
+      <th>Correo</th>
+      <th>Teléfono</th>
+      <th>Estado</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for cliente in clientes %}
+    <tr>
+      <td>{{ cliente.id }}</td>
+      <td>{% if cliente.asignado %}{{ cliente.asignado.username }}{% else %}—{% endif %}</td>
+      <td>{{ cliente.nombre }}</td>
+      <td>{{ cliente.empresa }}</td>
+      <td>{{ cliente.correo }}</td>
+      <td>{{ cliente.telefono }}</td>
+      <td>
+        <form method="POST" action="{% url 'cambiar_estado_cliente' cliente.id %}">
+          {% csrf_token %}
+          <select name="estado" onchange="this.form.submit()" class="select-estado">
+            <option value="activo" {% if cliente.estado == 'activo' %}selected{% endif %}>Activo</option>
+            <option value="inactivo" {% if cliente.estado == 'inactivo' %}selected{% endif %}>Inactivo</option>
+            <option value="pendiente" {% if cliente.estado == 'pendiente' %}selected{% endif %}>Pendiente</option>
+          </select>
+        </form>
+      </td>
+      <td><a href="{% url 'eliminar_cliente' cliente.id %}" class="btn-eliminar">🗑️</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="8" style="text-align:center; padding:12px;">No hay clientes registrados.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<!-- 🌟 Modal -->
+<div id="modalFactura" class="modal">
+  <div class="modal-contenido">
+    <span class="cerrar" id="cerrarModal">&times;</span>
+    <h2>➕ Añadir Cliente</h2>
+    <form method="POST">
+      {% csrf_token %}
+      <label>Nombre:</label>
+      <input type="text" name="nombre" required>
+
+      <label>Empresa:</label>
+      <input type="text" name="empresa">
+
+      <label>Correo:</label>
+      <input type="email" name="correo" required>
+
+      <label>Teléfono:</label>
+      <input type="text" name="telefono">
+
+      <label>Asignado a:</label>
+      <select name="asignado">
+        <option value="">-- Sin asignar --</option>
+        {% for c in consultores %}
+        <option value="{{ c.id }}">{{ c.username }}</option>
+        {% endfor %}
+      </select>
+
+      <label>Estado:</label>
+      <select name="estado">
+        <option value="activo">Activo</option>
+        <option value="inactivo">Inactivo</option>
+        <option value="pendiente">Pendiente</option>
+      </select>
+
+      <button type="submit" class="btn-azul">💾 Guardar Cliente</button>
+    </form>
+  </div>
+</div>
+
+<script>
+const modal = document.getElementById("modalFactura");
+const abrir = document.getElementById("abrirModal");
+const cerrar = document.getElementById("cerrarModal");
+
+abrir.onclick = () => modal.style.display = "flex";
+cerrar.onclick = () => modal.style.display = "none";
+window.onclick = e => { if (e.target === modal) modal.style.display = "none"; };
+
+document.getElementById('buscador').addEventListener('keyup', e => {
+  const f = e.target.value.toLowerCase();
+  document.querySelectorAll('.tabla tbody tr').forEach(r => {
+    r.style.display = r.innerText.toLowerCase().includes(f) ? '' : 'none';
+  });
+});
+</script>
+
+<style>
+body { background: #f8f8f8; font-family: Arial, sans-serif; }
+h1 { color: #0e2033; margin-bottom: 10px; }
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.tabla th, .tabla td {
+  padding: 10px;
+  text-align: center;
+  border-bottom: 1px solid #eee;
+}
+.tabla tr:last-child td {
+  border-bottom: none;
+}
+.tabla tbody tr:hover {
+  background-color: #f4f6f8;
+  transition: 0.2s;
+}
+
+.btn-crear {
+  background: #0e2033;
+  color: white;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s;
+  font-weight: 500;
+}
+.btn-crear:hover { background: #16314d; }
+
+.btn-eliminar {
+  background: #b91d1d;
+  color: white;
+  padding: 5px 8px;
+  border-radius: 4px;
+  text-decoration: none;
+  transition: 0.2s;
+}
+.btn-eliminar:hover { background: #911616; }
+
+/* 🪄 Modal igual al de Facturas */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 10;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.45);
+  justify-content: center;
+  align-items: center;
+  animation: fadeIn 0.3s ease;
+}
+.modal-contenido {
+  background: white;
+  border-radius: 10px;
+  padding: 25px;
+  width: 400px;
+  max-width: 90%;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  text-align: left;
+  position: relative;
+  animation: popIn 0.25s ease;
+}
+.cerrar {
+  position: absolute;
+  top: 10px; right: 15px;
+  font-size: 22px;
+  cursor: pointer;
+  color: #444;
+}
+.cerrar:hover { color: #0e2033; }
+
+label {
+  display: block;
+  margin-top: 10px;
+  font-weight: bold;
+  color: #333;
+}
+input, select {
+  width: 100%;
+  padding: 8px;
+  margin-top: 4px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+.btn-azul {
+  background: #0e2033;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 10px;
+  margin-top: 15px;
+  width: 100%;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.btn-azul:hover { background: #16314d; }
+
+@keyframes fadeIn { from {opacity: 0;} to {opacity: 1;} }
+@keyframes popIn { from {transform: scale(0.9); opacity: 0;} to {transform: scale(1); opacity: 1;} }
+</style>
+{% endblock %}

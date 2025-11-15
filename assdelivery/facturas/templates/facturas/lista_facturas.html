@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+{% block title %}Gestión de Facturas{% endblock %}
+
+{% block content %}
+<h1>💰 Gestión de Facturas</h1>
+
+<!-- Botón para abrir el modal -->
+<button class="btn-crear" id="abrirModal">➕ Nueva Factura</button>
+
+<!-- Tabla de facturas -->
+<div class="tabla-contenedor">
+<table class="tabla">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Cliente</th>
+      <th>Fecha</th>
+      <th>Total</th>
+      <th>Estado</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for factura in facturas %}
+    <tr>
+      <td>{{ factura.id }}</td>
+      <td>{{ factura.cliente.nombre }}</td>
+      <td>{{ factura.fecha_emision }}</td>
+      <td>${{ factura.total }}</td>
+      <td>{{ factura.estado }}</td>
+      <td>
+        <a href="{% url 'generar_pdf_factura' factura.id %}" class="btn-pdf">📄 PDF</a>
+        <a href="{% url 'eliminar_factura' factura.id %}" class="btn-eliminar" onclick="return confirm('¿Seguro que deseas eliminar esta factura?')">🗑️</a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6" style="text-align:center;">No hay facturas registradas.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<!-- 🪄 Modal -->
+<div id="modalFactura" class="modal">
+  <div class="modal-contenido">
+    <span class="cerrar" id="cerrarModal">&times;</span>
+    <h2>➕ Registrar Nueva Factura</h2>
+
+    <form method="POST" action="{% url 'crear_factura' %}">
+      {% csrf_token %}
+      <label>Cliente:</label>
+      <select name="cliente" required>
+        {% for cliente in clientes %}
+        <option value="{{ cliente.id }}">{{ cliente.nombre }}</option>
+        {% endfor %}
+      </select>
+
+      <label>Total:</label>
+      <input type="number" step="0.01" name="total" required>
+
+      <label>Estado:</label>
+      <select name="estado">
+        <option value="pendiente">Pendiente</option>
+        <option value="pagada">Pagada</option>
+        <option value="vencida">Vencida</option>
+      </select>
+
+      <button type="submit" class="btn-azul">💾 Guardar Factura</button>
+      <button type="button" id="cancelarModal" class="btn-cancelar">✖ Cancelar</button>
+    </form>
+  </div>
+</div>
+
+<script>
+const modal = document.getElementById("modalFactura");
+document.getElementById("abrirModal").onclick = () => modal.style.display = "flex";
+document.getElementById("cerrarModal").onclick = () => modal.style.display = "none";
+document.getElementById("cancelarModal").onclick = () => modal.style.display = "none";
+window.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
+</script>
+
+<style>
+/* 🎨 Título y estructura */
+h1 {
+  color: #0e2033;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+/* 🎨 Contenedor tabla */
+.tabla-contenedor {
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  margin-top: 10px;
+}
+
+/* 🎨 Botón principal */
+.btn-crear {
+  background: #0e2033;
+  color: white;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: 0.2s;
+}
+.btn-crear:hover { background: #16314d; }
+
+/* 📋 Tabla */
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  background: #fff;
+}
+.tabla th {
+  background-color: #0e2033;
+  color: white;
+  padding: 10px;
+}
+.tabla td {
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+}
+.tabla tr:hover { background: #f5f6f7; }
+
+/* 🔘 Botones de acciones */
+.btn-pdf, .btn-eliminar {
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 5px;
+  color: white;
+  font-size: 14px;
+}
+.btn-pdf { background: #1a8f4c; }
+.btn-eliminar { background: #b91d1d; }
+.btn-pdf:hover { background: #166a3b; }
+.btn-eliminar:hover { background: #8e1414; }
+
+/* 🪄 Modal */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 10;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.45);
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-contenido {
+  background: #fff;
+  border-radius: 12px;
+  padding: 25px;
+  width: 420px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  text-align: left;
+  position: relative;
+  animation: popIn 0.25s ease;
+}
+@keyframes popIn {
+  from {transform: scale(0.9); opacity: 0;}
+  to {transform: scale(1); opacity: 1;}
+}
+
+/* ✍️ Inputs */
+label {
+  display: block;
+  margin-top: 10px;
+  font-weight: bold;
+  color: #333;
+}
+input, select {
+  width: 100%;
+  padding: 8px;
+  margin-top: 4px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-family: inherit;
+}
+
+/* 💾 Botones en modal */
+.btn-azul {
+  background: #0e2033;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 10px;
+  margin-top: 15px;
+  width: 100%;
+  cursor: pointer;
+}
+.btn-azul:hover { background: #16314d; }
+
+.btn-cancelar {
+  background: #ccc;
+  color: #222;
+  border: none;
+  border-radius: 6px;
+  padding: 10px;
+  margin-top: 8px;
+  width: 100%;
+  cursor: pointer;
+}
+.btn-cancelar:hover { background: #bbb; }
+
+/* ❌ Botón cerrar */
+.cerrar {
+  position: absolute;
+  top: 10px; right: 15px;
+  font-size: 22px;
+  cursor: pointer;
+  color: #555;
+}
+.cerrar:hover { color: #0e2033; }
+</style>
+
+{% endblock %}
+
