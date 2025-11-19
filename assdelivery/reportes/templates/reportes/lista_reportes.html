@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+// {% extends 'base.html' %}
 {% block title %}Reportes del Sistema{% endblock %}
 
 {% block content %}
@@ -24,9 +24,16 @@
       {% for reporte in reportes %}
       <tr>
         <td>{{ reporte.id }}</td>
-        <td>{{ reporte.consultor.username }}</td>
+        <td>
+  {% if reporte.consultor %}
+    {{ reporte.consultor.id }} - {{ reporte.consultor.username }}
+  {% else %}
+    — Sin asignar —
+  {% endif %}
+</td>
+
         <td>{{ reporte.fecha_emision }}</td>
-        <td style="text-align:left">{{ reporte.descripcion }}</td>
+        <td class="descripcion-celda">{{ reporte.descripcion }}</td>
         <td>
           <form method="POST" action="{% url 'cambiar_estado_reporte' reporte.id %}">
             {% csrf_token %}
@@ -128,4 +135,13 @@ input, select, textarea { width:100%; padding:8px; margin-top:4px; border-radius
 @keyframes fadeIn { from {opacity:0} to {opacity:1} }
 @keyframes popIn  { from {transform:scale(.95); opacity:0} to {transform:scale(1); opacity:1} }
 </style>
+<style>
+.descripcion-celda {
+    max-width: 280px;       /* ajustable */
+    white-space: normal;    /* permite salto de línea */
+    word-wrap: break-word;  /* evita romper layout */
+    overflow-wrap: break-word;
+}
+</style>
+
 {% endblock %}

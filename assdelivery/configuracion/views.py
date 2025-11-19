@@ -1,41 +1,37 @@
+# configuracion/views.py
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth import update_session_auth_hash
 from django.contrib import messages
+from django.contrib.auth import update_session_auth_hash
 
 @login_required
 def configuracion_usuario(request):
-    user = request.user
+    user = request.user  # SIEMPRE el usuario logueado
 
     if request.method == 'POST':
-        nombre = request.POST.get('nombre')
-        correo = request.POST.get('correo')
-        password = request.POST.get('password')
+        nuevo_username = request.POST.get('nombre')
+        nuevo_email = request.POST.get('email')
+        nuevo_password = request.POST.get('password')
 
-        cambios = False
+        # Cambiamos username y email
+        if nuevo_username:
+            user.username = nuevo_username
+        if nuevo_email:
+            user.email = nuevo_email
 
-        if nombre and nombre != user.first_name:
-            user.first_name = nombre
-            cambios = True
-        
-        if correo and correo != user.email:
-            user.email = correo
-            cambios = True
-        
-        # Si cambió la contraseña
-        if password and len(password) > 0:
-            user.set_password(password)
-            cambios = True
-            user.save()
-            # ⚡ ESTO ES CLAVE: mantiene la sesión activa después de cambiar contraseña
-            update_session_auth_hash(request, user)
-            messages.success(request, "✅ Contraseña actualizada correctamente.")
-        elif cambios:
-            user.save()
-            messages.success(request, "✅ Cambios guardados correctamente.")
-        else:
-            messages.info(request, "ℹ️ No se realizaron cambios.")
+        # Si escribió contraseña nueva, la cambiamos
+        if nuevo_password:
+            user.set_password(nuevo_password)
 
-        return redirect('configuracion_usuario')  # Vuelve a la misma página
+        user.save()
 
-    return render(request, 'configuracion/perfil.html')
+        # Esto evita que te saque de la sesión al cambiar contraseña
+        update_session_auth_hash(request, user)
+
+        messages.success(request, 'Datos actualizados correctamente.')
+        return redirect('configuracion_usuario')
+
+    context = {
+        'user': user
+    }
+    return render(request, 'configuracion/perfil.html', context)

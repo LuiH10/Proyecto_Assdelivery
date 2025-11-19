@@ -26,8 +26,8 @@ SECRET_KEY = 'django-insecure-*eyb-3$^3i^^&^%8bb!sb1f84-e&d-^t$y0ts%rk($_76$yuqa
 DEBUG = True
 
 ALLOWED_HOSTS = []
-
-
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'inicio_admin'
 # Application definition
 
 INSTALLED_APPS = [

@@ -63,8 +63,38 @@
             <a href="/reportes/">📊 Reportes</a>
             <a href="/configuracion/">⚙️ Configuración</a>
         </div>
-        <a href="/" class="logout">🚪 Cerrar sesión</a>
-    </div>
+        <form method="post" action="{% url 'logout' %}" class="logout">
+            {% csrf_token %}
+            <button type="submit" class="logout">🚪 Cerrar sesión</button>
+        </form>    </div>
+<style>
+/* Evita que nombres largos destruyan la tabla */
+.td-safe {
+    max-width: 200px;
+    white-space: normal;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+/* Versión especial para descripciones */
+.td-desc {
+    max-width: 280px;
+    white-space: normal;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+/* Inputs seguros */
+input, textarea {
+    word-wrap: break-word;
+}
+
+/* Evita que las tablas exploten horizontalmente */
+.tabla {
+    table-layout: auto;
+    width: 100%;
+}
+</style>
 
     <div class="main">
         {% block content %}

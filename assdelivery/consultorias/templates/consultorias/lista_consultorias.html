@@ -4,96 +4,103 @@
 {% block content %}
 <h1>💼 Gestión de Consultorías</h1>
 
-<!-- Botón para abrir modal -->
-<button class="btn-crear" id="abrirModal">➕ Añadir Consultoría</button>
-
-<!-- Tabla -->
-<div style="background:white; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,0.1); overflow:hidden; margin-top:15px;">
-  <table class="tabla">
-    <thead style="background:#0e2033; color:white;">
-      <tr>
-        <th>ID Consultoría</th>
-        <th>Cliente</th>
-        <th>Fecha</th>
-        <th>Descripción</th>
-        <th>Estado</th>
-        <th>Acciones</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for consultoria in consultorias %}
-      <tr>
-        <td>{{ consultoria.id }}</td>
-        <td>{{ consultoria.cliente.nombre }}</td>
-        <td>{{ consultoria.fecha }}</td>
-        <td style="text-align:left">{{ consultoria.descripcion }}</td>
-        <td>
-          <form method="POST" action="{% url 'cambiar_estado_consultoria' consultoria.id %}">
-            {% csrf_token %}
-            <select name="estado" onchange="this.form.submit()" class="select-estado">
-              <option value="Por iniciar" {% if consultoria.estado == 'Por iniciar' %}selected{% endif %}>Por iniciar</option>
-              <option value="En proceso"  {% if consultoria.estado == 'En proceso' %}selected{% endif %}>En proceso</option>
-              <option value="En revisión" {% if consultoria.estado == 'En revisión' %}selected{% endif %}>En revisión</option>
-              <option value="Completada"  {% if consultoria.estado == 'Completada' %}selected{% endif %}>Completada</option>
-            </select>
-          </form>
-        </td>
-        <td>
-          <a href="{% url 'eliminar_consultoria' consultoria.id %}" class="btn-eliminar"
-             onclick="return confirm('¿Seguro que deseas eliminar esta consultoría?')">🗑️</a>
-        </td>
-      </tr>
-      {% empty %}
-      <tr><td colspan="6" style="text-align:center; padding:12px;">No hay consultorías registradas.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+<!-- Botón añadir -->
+<div style="display:flex; justify-content:flex-end; margin-bottom:15px;">
+  <button class="btn-crear" id="abrirModal">➕ Añadir Consultoría</button>
 </div>
 
-<!-- Lista de consultores -->
-<h2 style="color:#0e2033; margin-top:22px;">👥 Lista de Consultores</h2>
-<div style="background:white; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,0.1); overflow:hidden;">
-  <table class="tabla">
-    <thead style="background:#0e2033; color:white;">
-      <tr>
-        <th>Nombre</th>
-        <th>Email</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for consultor in consultores %}
-      <tr>
-        <td>{{ consultor.username }}</td>
-        <td>{{ consultor.email }}</td>
-      </tr>
-      {% empty %}
-      <tr><td colspan="2" style="text-align:center; padding:12px;">No hay consultores registrados.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+<!-- 📋 TABLA PRINCIPAL -->
+<div class="tabla-contenedor">
+<table class="tabla consultorias-tabla">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Cliente</th>
+      <th>Fecha</th>
+      <th>Descripción</th>
+      <th>Estado</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for consultoria in consultorias %}
+    <tr>
+      <td>{{ consultoria.id }}</td>
+      <td>{{ consultoria.cliente.nombre }}</td>
+      <td>{{ consultoria.fecha }}</td>
+      <td class="td-descripcion">{{ consultoria.descripcion }}</td>
+      <td>
+        <form method="POST" action="{% url 'cambiar_estado_consultoria' consultoria.id %}" style="margin:0;">
+          {% csrf_token %}
+          <select name="estado" onchange="this.form.submit()" class="select-estado">
+            <option value="Por iniciar" {% if consultoria.estado == 'Por iniciar' %}selected{% endif %}>Por iniciar</option>
+            <option value="En proceso" {% if consultoria.estado == 'En proceso' %}selected{% endif %}>En proceso</option>
+            <option value="En revisión" {% if consultoria.estado == 'En revisión' %}selected{% endif %}>En revisión</option>
+            <option value="Completada" {% if consultoria.estado == 'Completada' %}selected{% endif %}>Completada</option>
+          </select>
+        </form>
+      </td>
+      <td>
+        <a href="{% url 'eliminar_consultoria' consultoria.id %}"
+           class="btn-eliminar"
+           onclick="return confirm('¿Eliminar esta consultoría?')">🗑️</a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6" style="text-align:center;">No hay consultorías registradas.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
 </div>
 
-<!-- Modal -->
-<div id="modalConsultoria" class="modal">
+<!-- 👥 LISTA DE CONSULTORES ABAJO -->
+<h2 style="color:#0e2033; margin-top:30px; margin-bottom:15px;">👥 Lista de Consultores</h2>
+
+<div class="tabla-contenedor">
+<table class="tabla consultores-tabla">
+  <thead>
+    <tr>
+      <th>Nombre</th>
+      <th>Correo</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for consultor in consultores %}
+    <tr>
+      <td>{{ consultor.username }}</td>
+      <td>{{ consultor.email }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="2" style="text-align:center;">No hay consultores registrados.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<!-- 🌟 MODAL -->
+<div id="modal" class="modal">
   <div class="modal-contenido">
     <span class="cerrar" id="cerrarModal">&times;</span>
-    <h2>➕ Añadir Consultoría</h2>
-    <form method="POST">  <!-- POST a la misma vista (lista_consultorias) -->
+    <h2 style="margin-bottom:15px;">➕ Añadir Consultoría</h2>
+
+    <form method="POST">
       {% csrf_token %}
 
       <label>Cliente:</label>
       <select name="cliente" required>
         <option value="">-- Selecciona un cliente --</option>
         {% for c in clientes %}
-          <option value="{{ c.id }}">{{ c.nombre }}</option>
+        <option value="{{ c.id }}">{{ c.nombre }}</option>
         {% endfor %}
       </select>
 
       <label>Fecha:</label>
-      <input type="date" name="fecha" value="{{ hoy|default:'' }}">
+      <input type="date" name="fecha" required>
 
-      <label>Descripción:</label>
-      <textarea name="descripcion" rows="3" required></textarea>
+      <label>Descripción (máx. 500 caracteres):</label>
+      <textarea name="descripcion" maxlength="500" required rows="4" 
+                id="descripcion" placeholder="Describe la consultoría..."></textarea>
+      <small id="contador" style="color:#666; font-size:12px;">0 / 500 caracteres</small>
 
       <label>Estado:</label>
       <select name="estado" required>
@@ -103,51 +110,214 @@
         <option value="Completada">Completada</option>
       </select>
 
-      <button type="submit" class="btn-azul">💾 Guardar Consultoría</button>
+      <button type="submit" class="btn-azul">💾 Guardar</button>
+      <button type="button" id="cancelarModal" class="btn-cancelar">✖ Cancelar</button>
     </form>
   </div>
 </div>
 
+<!-- JS -->
 <script>
-const modalC = document.getElementById("modalConsultoria");
-document.getElementById("abrirModal").onclick = () => modalC.style.display = "flex";
-document.getElementById("cerrarModal").onclick = () => modalC.style.display = "none";
-window.onclick = (e) => { if (e.target === modalC) modalC.style.display = "none"; };
+const modal = document.getElementById("modal");
+const textarea = document.getElementById("descripcion");
+const contador = document.getElementById("contador");
+
+document.getElementById("abrirModal").onclick = () => modal.style.display = "flex";
+document.getElementById("cerrarModal").onclick = () => modal.style.display = "none";
+document.getElementById("cancelarModal").onclick = () => modal.style.display = "none";
+window.onclick = e => { if (e.target === modal) modal.style.display = "none"; };
+
+// Contador de caracteres
+textarea.addEventListener('input', function() {
+  const length = this.value.length;
+  contador.textContent = `${length} / 500 caracteres`;
+  contador.style.color = length > 450 ? '#dc3545' : '#666';
+});
 </script>
 
 <style>
-body { background:#f8f8f8; font-family: Arial, sans-serif; }
-h1 { color:#0e2033; }
+/* GENERAL */
+h1 { 
+  color:#0e2033; 
+  font-weight:700;
+  margin-bottom:20px;
+}
 
-.tabla { width:100%; border-collapse:collapse; font-size:15px; }
-.tabla th, .tabla td { padding:10px; text-align:center; border-bottom:1px solid #eee; }
-.tabla tr:last-child td { border-bottom:none; }
-.tabla tbody tr:hover { background:#f4f6f8; transition:.2s; }
+h2 { 
+  color:#0e2033;
+  font-weight:600;
+}
 
-.btn-crear { background:#0e2033; color:#fff; padding:10px 15px; border:none; border-radius:6px; cursor:pointer; font-weight:500; }
+/* BOTÓN */
+.btn-crear {
+  background:#0e2033;
+  color:white;
+  padding:10px 18px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:500;
+  transition:0.2s;
+}
 .btn-crear:hover { background:#16314d; }
 
-.btn-eliminar { background:#b91d1d; color:#fff; padding:6px 10px; border-radius:4px; text-decoration:none; }
-.btn-eliminar:hover { background:#911616; }
+/* TABLA */
+.tabla-contenedor {
+  background:white;
+  padding:15px;
+  border-radius:8px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.1);
+  margin-bottom:20px;
+  overflow-x:auto;
+}
 
-.select-estado { padding:6px; border-radius:6px; border:1px solid #ccc; }
+.tabla {
+  width:100%;
+  border-collapse:collapse;
+  text-align:center;
+}
 
+.tabla th {
+  background:#0e2033;
+  color:white;
+  padding:12px 10px;
+  font-size:14px;
+  text-align:center;
+}
+
+.tabla td {
+  padding:10px;
+  border-bottom:1px solid #ddd;
+  font-size:14px;
+  text-align:center;
+  vertical-align:middle;
+}
+
+.tabla tr:hover {
+  background:#f5f6f7;
+}
+
+/* Descripción con límite de ancho y ellipsis */
+.td-descripcion {
+  max-width:300px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  text-align:left !important;
+  padding-left:15px !important;
+}
+
+/* Select de estado */
+.select-estado {
+  padding:6px 10px;
+  border-radius:4px;
+  border:1px solid #ccc;
+  cursor:pointer;
+  text-align:center;
+  font-size:13px;
+}
+
+/* Botón eliminar */
+.btn-eliminar {
+  background:#b91d1d;
+  color:white;
+  padding:6px 12px;
+  border-radius:5px;
+  text-decoration:none;
+  font-size:14px;
+  display:inline-block;
+  transition:0.2s;
+}
+.btn-eliminar:hover { background:#8e1414; }
+
+/* MODAL */
 .modal {
-  display:none; position:fixed; z-index:10; left:0; top:0; width:100%; height:100%;
-  background:rgba(0,0,0,.45); justify-content:center; align-items:center; animation:fadeIn .3s ease;
+  display:none;
+  position:fixed;
+  z-index:10;
+  top:0; 
+  left:0;
+  width:100%; 
+  height:100%;
+  background:rgba(0,0,0,0.45);
+  justify-content:center;
+  align-items:center;
 }
+
 .modal-contenido {
-  background:#fff; border-radius:10px; padding:25px; width:400px; max-width:90%;
-  box-shadow:0 5px 15px rgba(0,0,0,.3); position:relative; animation:popIn .25s ease;
+  background:white;
+  border-radius:10px;
+  padding:25px;
+  width:450px;
+  max-width:90%;
+  box-shadow:0 5px 15px rgba(0,0,0,0.3);
+  position:relative;
+  animation:popIn 0.25s ease;
 }
-.cerrar { position:absolute; top:10px; right:15px; font-size:22px; cursor:pointer; color:#444; }
+
+@keyframes popIn {
+  from { transform:scale(0.95); opacity:0; }
+  to { transform:scale(1); opacity:1; }
+}
+
+.cerrar {
+  position:absolute;
+  right:15px;
+  top:10px;
+  font-size:22px;
+  cursor:pointer;
+  color:#444;
+}
 .cerrar:hover { color:#0e2033; }
-label { display:block; margin-top:10px; font-weight:bold; color:#333; }
-input, select, textarea { width:100%; padding:8px; margin-top:4px; border-radius:6px; border:1px solid #ccc; box-sizing:border-box; }
-.btn-azul { background:#0e2033; color:#fff; border:none; border-radius:6px; padding:10px; margin-top:15px; width:100%; cursor:pointer; }
+
+label {
+  display:block;
+  margin-top:12px;
+  margin-bottom:5px;
+  font-weight:bold;
+  color:#333;
+}
+
+input, select, textarea {
+  width:100%;
+  padding:10px;
+  border-radius:6px;
+  border:1px solid #ccc;
+  font-size:14px;
+  box-sizing:border-box;
+}
+
+textarea {
+  resize:vertical;
+  font-family:inherit;
+}
+
+.btn-azul {
+  background:#0e2033;
+  color:white;
+  padding:12px;
+  border:none;
+  border-radius:6px;
+  margin-top:15px;
+  width:100%;
+  cursor:pointer;
+  font-weight:600;
+  font-size:15px;
+}
 .btn-azul:hover { background:#16314d; }
 
-@keyframes fadeIn { from {opacity:0} to {opacity:1} }
-@keyframes popIn  { from {transform:scale(.95); opacity:0} to {transform:scale(1); opacity:1} }
+.btn-cancelar {
+  background:#ccc;
+  color:#222;
+  padding:12px;
+  border:none;
+  border-radius:6px;
+  width:100%;
+  margin-top:8px;
+  cursor:pointer;
+  font-size:15px;
+}
+.btn-cancelar:hover { background:#bbb; }
 </style>
+
 {% endblock %}
